@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nogueira e Galheira × MAM — Do Platô à Tração</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* SISTEMA VISUAL MAM */
+    --white:#FFFFFF;          /* fundo principal */
+    --black:#0D0D0D;          /* preto sólido — cor principal */
+    --green:#7AB356;          /* verde MAM — acento principal */
+    --green-deep:#5E924A;     /* verde mais fechado p/ contraste sobre branco */
+    --green-soft:#F0F7EA;     /* verde suave — cards e destaques */
+    --green-mid:#D6E8C6;      /* verde médio — bordas */
+    --ink-2:#2A2A2A;          /* preto secundário */
+    --muted:#6B6B6B;          /* texto secundário */
+    --muted-soft:#9A9A9A;     /* texto terciário */
+    --line:rgba(13,13,13,.12);
+    --line-soft:rgba(13,13,13,.08);
+    /* faixas de diagnóstico */
+    --critico:#C0524A;--vuln:#D08A2E;--estavel:#9A9A2E;--saudavel:#7AB356;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--white);color:var(--black);font-family:'Manrope',sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+
+  /* tema escuro pontual (slides de impacto): fundo preto */
+  .slide{background:var(--white);color:var(--black)}
+  .slide.dark{background:var(--black);color:var(--white)}
+
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--green);z-index:200;transition:width .4s ease}
+
+  .topbar{position:fixed;top:0;left:0;right:0;height:64px;z-index:150;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,64px);pointer-events:none}
+  .brandmark{font-family:'Spline Sans Mono',monospace;font-weight:600;letter-spacing:.08em;font-size:13px;text-transform:uppercase;color:var(--black);transition:color .4s}
+  .brandmark .op{color:var(--black)}
+  .brandmark .x{margin:0 8px;color:var(--green-deep)}
+  .brandmark .mam{color:var(--muted)}
+  .counter{font-family:'Spline Sans Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.1em;color:var(--muted)}
+  .counter b{color:var(--green-deep);font-weight:700}
+  body.on-dark .brandmark,body.on-dark .brandmark .op{color:var(--white)}
+  body.on-dark .brandmark .mam{color:var(--muted-soft)}
+  body.on-dark .brandmark .x{color:var(--green)}
+  body.on-dark .counter{color:var(--muted-soft)}
+  body.on-dark .counter b{color:var(--green)}
+
+  .deck{height:100vh;width:100vw;position:relative}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:92px clamp(28px,7vw,120px) 76px;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease,visibility .5s;overflow-y:auto}
+  .slide.active{opacity:1;visibility:visible;transform:none}
+
+  /* KICKER / EYEBROW — mono */
+  .eyebrow{font-family:'Spline Sans Mono',monospace;font-weight:500;text-transform:uppercase;letter-spacing:.22em;font-size:12px;color:var(--green-deep);margin-bottom:22px;display:flex;align-items:center;gap:14px}
+  .eyebrow::before{content:"";width:30px;height:1px;background:var(--green-deep)}
+  .eyebrow.plain::before{display:none}
+  .slide.dark .eyebrow{color:var(--green)}
+  .slide.dark .eyebrow::before{background:var(--green)}
+
+  /* TÍTULOS — Fraunces display */
+  h1{font-family:'Fraunces',serif;font-weight:600;line-height:1.0;letter-spacing:-.015em;font-size:clamp(42px,7vw,86px)}
+  h2{font-family:'Fraunces',serif;font-weight:600;line-height:1.04;letter-spacing:-.01em;font-size:clamp(30px,4.6vw,54px)}
+  .lead{font-size:clamp(15px,1.45vw,19px);color:var(--muted);line-height:1.62;max-width:62ch;margin-top:20px;font-weight:400}
+  .slide.dark .lead{color:var(--muted-soft)}
+  .accent{color:var(--green-deep)}
+  .slide.dark .accent{color:var(--green)}
+  .ital{font-style:italic;font-weight:400}
+
+  /* COVER */
+  .cover-kicker{font-family:'Spline Sans Mono',monospace;font-weight:500;letter-spacing:.2em;text-transform:uppercase;font-size:13px;color:var(--green);margin-bottom:28px}
+  .cover h1{font-size:clamp(50px,9.5vw,132px);font-weight:600}
+  .cover .sub{margin-top:28px;font-size:clamp(16px,1.7vw,22px);color:var(--muted-soft);max-width:54ch;line-height:1.55;font-weight:400}
+  .cover .meta{margin-top:46px;display:flex;gap:38px;flex-wrap:wrap;font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-soft)}
+  .cover .meta span b{color:var(--green);display:block;margin-top:6px;font-size:13px;letter-spacing:.06em;font-weight:600}
+
+  /* SCORE */
+  .split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(30px,5vw,80px);align-items:center}
+  @media(max-width:900px){.split{grid-template-columns:1fr;gap:36px}}
+  .score-ring{position:relative;width:min(330px,68vw);aspect-ratio:1;margin:0 auto}
+  .score-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .score-center .num{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(50px,9vw,80px);line-height:1;color:var(--black)}
+  .score-center .num small{font-size:.4em;color:var(--green-deep);vertical-align:super}
+  .score-center .lbl{font-family:'Spline Sans Mono',monospace;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:var(--muted);margin-top:10px}
+  .phase-tag{display:inline-block;margin-top:14px;font-family:'Fraunces',serif;font-style:italic;font-weight:500;letter-spacing:-.01em;font-size:clamp(30px,4.4vw,48px);color:var(--green-deep)}
+  .pts{display:flex;gap:34px;margin-top:24px}
+  .pts div{font-size:13px;color:var(--muted);line-height:1.5;font-family:'Spline Sans Mono',monospace}
+  .pts div b{font-family:'Fraunces',serif;font-weight:600;font-size:28px;color:var(--black);display:block;font-style:normal}
+
+  /* DIM BARS */
+  .dim-list{display:flex;flex-direction:column;gap:15px;margin-top:6px}
+  .dim{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center}
+  .dim .name{font-size:14px;color:var(--black);font-weight:600}
+  .dim .pct{font-family:'Spline Sans Mono',monospace;font-weight:700;font-size:15px}
+  .dim .track{grid-column:1/-1;height:7px;border-radius:8px;background:var(--green-soft);overflow:hidden;border:1px solid var(--line-soft)}
+  .dim .fill{height:100%;border-radius:8px;width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+  .is-vuln .pct{color:var(--vuln)}.is-estavel .pct{color:var(--estavel)}.is-saudavel .pct{color:var(--saudavel)}
+
+  /* RISK (dark) */
+  .risk-quote{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(28px,3.8vw,50px);line-height:1.1;letter-spacing:-.01em;max-width:22ch}
+  .risk-quote .accent{display:block;font-style:italic}
+  .risk-note{margin-top:30px;padding:24px 28px;border-left:3px solid var(--green);background:rgba(255,255,255,.04);border-radius:0 12px 12px 0;max-width:62ch;color:var(--muted-soft);line-height:1.65;font-size:15px}
+  .risk-note b{color:var(--white);font-weight:600}
+
+  /* COLUMNS */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);margin-top:12px}
+  @media(max-width:860px){.two-col{grid-template-columns:1fr;gap:24px}}
+  .col-head{font-family:'Spline Sans Mono',monospace;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:12px;margin-bottom:14px}
+  .col-head.f{color:var(--green-deep)}.col-head.v{color:var(--vuln)}
+  .item{padding:13px 0;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+  .item:last-child{border-bottom:none}
+  .item .t{font-size:15px;color:var(--black);font-weight:500;line-height:1.4}
+  .item .n{font-family:'Spline Sans Mono',monospace;font-weight:700;font-size:16px;flex-shrink:0}
+  .col-f .n{color:var(--green-deep)}.col-v .n{color:var(--vuln)}
+  .thesis{margin-top:26px;padding:22px 26px;background:var(--green-soft);border:1px solid var(--green-mid);border-radius:14px;font-size:15px;color:var(--ink-2);line-height:1.65;max-width:80ch}
+  .thesis b{color:var(--green-deep);font-weight:700}
+
+  /* CYCLE (dark) */
+  .cycle-wrap{display:flex;justify-content:center;margin-top:6px}
+  .cycle{position:relative;width:min(560px,90vw)}
+  .cycle svg{width:100%;height:auto;overflow:visible}
+  .cycle-legend{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-top:22px;font-size:12px;color:var(--muted-soft);font-family:'Spline Sans Mono',monospace}
+  .cycle-legend span{display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+  /* FUNNEL */
+  .funnel{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:26px;border-radius:16px;overflow:hidden;border:1px solid var(--green-mid)}
+  @media(max-width:860px){.funnel{grid-template-columns:1fr}}
+  .fstage{padding:30px 28px;position:relative;background:var(--green-soft);border-right:1px solid var(--green-mid)}
+  .fstage:last-child{border-right:none}
+  .fstage .step{font-family:'Spline Sans Mono',monospace;font-weight:600;font-size:12px;letter-spacing:.14em;color:var(--green-deep);text-transform:uppercase}
+  .fstage h3{font-family:'Fraunces',serif;font-weight:600;font-size:24px;margin:10px 0 4px}
+  .fstage .mtag{font-size:12px;color:var(--muted);letter-spacing:.02em;font-family:'Spline Sans Mono',monospace}
+  .fstage p{font-size:13.5px;color:var(--ink-2);line-height:1.55;margin-top:14px}
+  .fstage .arrow{position:absolute;right:-11px;top:50%;transform:translateY(-50%);z-index:5;width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff}
+  @media(max-width:860px){.fstage .arrow{display:none}}
+  .funnel-bar{height:6px;border-radius:6px;margin-top:18px;background:var(--green)}
+
+  /* CRONOGRAMA / TIMELINE */
+  .timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px;align-items:stretch}
+  @media(max-width:900px){.timeline{grid-template-columns:1fr;gap:16px}}
+  .phase{position:relative;background:var(--white);border:1px solid var(--line);border-radius:18px;padding:24px 24px 26px;display:flex;flex-direction:column;transition:transform .3s,border-color .3s,box-shadow .3s}
+  .phase:hover{transform:translateY(-4px);border-color:var(--green-mid);box-shadow:0 14px 34px rgba(122,179,86,.12)}
+  .phase.highlight{background:var(--green-soft);border-color:var(--green-mid)}
+  .phase-ill{width:100%;height:96px;background:var(--green-soft);border-radius:12px;margin-bottom:18px;display:flex;align-items:center;justify-content:center;padding:8px}
+  .phase.highlight .phase-ill{background:#fff}
+  .phase-step{font-family:'Spline Sans Mono',monospace;font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--green-deep)}
+  .phase-date{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.02em}
+  .phase h3{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:10px 0 8px;line-height:1.1}
+  .phase p{font-size:13.5px;color:var(--muted);line-height:1.55;flex-grow:1}
+  .phase-tagline{margin-top:16px;font-family:'Spline Sans Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--green-deep);background:var(--green-soft);border:1px solid var(--green-mid);padding:8px 12px;border-radius:8px;text-align:center}
+  .phase.highlight .phase-tagline{background:#fff}
+  .phase-arrow{position:absolute;right:-11px;top:96px;z-index:5;width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff}
+  @media(max-width:900px){.phase-arrow{display:none}}
+
+  /* 3 ATOS */
+  .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.5vw,28px);margin-top:16px}
+  @media(max-width:860px){.acts{grid-template-columns:1fr}}
+  .act{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:28px 26px;position:relative;overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
+  .act:hover{transform:translateY(-4px);border-color:var(--green-mid);box-shadow:0 12px 30px rgba(122,179,86,.1)}
+  .act .mn{font-family:'Fraunces',serif;font-weight:600;font-size:56px;color:var(--green-mid);line-height:.8}
+  .act h3{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:12px 0 6px}
+  .act .tag{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--green-deep);font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+  .act p{font-size:13.5px;color:var(--muted);line-height:1.6;margin-top:12px}
+
+  /* MÊS ABERTURA (dark) */
+  .month-head{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+  .month-num{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(60px,9vw,120px);color:rgba(122,179,86,.25);line-height:.78}
+  .attacks{display:inline-flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .chip{font-family:'Spline Sans Mono',monospace;font-size:11px;font-weight:500;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);color:var(--muted-soft);letter-spacing:.03em;text-transform:uppercase}
+  .chip.lever{color:var(--green);border-color:rgba(122,179,86,.5)}
+  .promise{margin-top:30px;padding:22px 26px;background:rgba(255,255,255,.04);border-left:3px solid var(--green);border-radius:0 12px 12px 0;max-width:70ch}
+  .promise .plabel{font-family:'Spline Sans Mono',monospace;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--green);margin-bottom:8px}
+  .promise p{font-size:15px;color:var(--white);line-height:1.6}
+  .qty-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+  .qty{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:13px;min-width:140px}
+  .qty .qn{font-family:'Fraunces',serif;font-weight:600;font-size:32px;color:var(--green);line-height:1}
+  .qty .ql{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--muted-soft);line-height:1.3;text-transform:uppercase;letter-spacing:.04em}
+
+  /* DETALHE MÊS (white) */
+  .detail-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  .detail-head .mtag{font-family:'Spline Sans Mono',monospace;font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--green-deep);padding:6px 12px;border:1px solid var(--green-mid);border-radius:999px;background:var(--green-soft)}
+  .content-grid{display:grid;gap:18px;margin-top:24px}
+  .cg-2{grid-template-columns:1.4fr 1fr}
+  @media(max-width:900px){.cg-2{grid-template-columns:1fr}}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:24px 26px}
+  .panel .phead{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+  .panel .phead .pic{width:34px;height:34px;border-radius:9px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;color:var(--green-deep);flex-shrink:0}
+  .panel .phead .ptitle{font-family:'Fraunces',serif;font-weight:600;font-size:18px}
+  .panel .phead .pcount{margin-left:auto;font-family:'Spline Sans Mono',monospace;font-weight:600;font-size:12px;color:var(--green-deep);background:var(--green-soft);padding:5px 12px;border-radius:999px}
+  .plist{list-style:none;display:flex;flex-direction:column;gap:11px}
+  .plist li{font-size:14px;color:var(--black);line-height:1.45;padding-left:18px;position:relative;font-weight:500}
+  .plist li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--green)}
+  .plist li span{color:var(--muted);display:block;font-size:12.5px;margin-top:2px;font-weight:400}
+  .pgoal{font-size:15px;color:var(--ink-2);line-height:1.65}
+  .owner{display:inline-block;margin-top:14px;font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.03em;color:var(--muted);background:var(--green-soft);padding:6px 12px;border-radius:6px}
+  .owner b{color:var(--green-deep);font-weight:600}
+  .camp{display:flex;flex-direction:column;gap:14px}
+  .campitem{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--green-soft)}
+  .campitem .cname{font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:var(--black)}
+  .campitem .cobj{font-family:'Spline Sans Mono',monospace;font-size:11.5px;color:var(--green-deep);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+  .campitem .cdesc{font-size:13px;color:var(--muted);line-height:1.5;margin-top:8px}
+  .campitem.lp{background:#fff;border-color:var(--green);border-left-width:3px}
+
+  /* CANAIS */
+  .channels{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:16px}
+  @media(max-width:860px){.channels{grid-template-columns:1fr}}
+  .channel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:28px 26px;transition:border-color .3s,box-shadow .3s}
+  .channel:hover{border-color:var(--green-mid);box-shadow:0 12px 30px rgba(122,179,86,.1)}
+  .channel .ic{width:42px;height:42px;border-radius:11px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:var(--green-deep)}
+  .channel h3{font-family:'Fraunces',serif;font-weight:600;font-size:20px}
+  .channel .role{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--green-deep);font-weight:500;margin-top:4px;letter-spacing:.04em;text-transform:uppercase}
+  .channel p{font-size:13.5px;color:var(--muted);line-height:1.6;margin-top:13px}
+
+  /* PRODUÇÃO */
+  .prod-table{margin-top:20px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .prod-row{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;align-items:center}
+  .prod-row>div{padding:16px 20px;font-size:14px;border-bottom:1px solid var(--line-soft)}
+  .prod-row:last-child>div{border-bottom:none}
+  .prod-row.head>div{background:var(--green-soft);font-family:'Spline Sans Mono',monospace;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:11px;color:var(--green-deep)}
+  .prod-row .rl{color:var(--black);font-weight:600}
+  .prod-row .rn{font-family:'Spline Sans Mono',monospace;font-weight:700;color:var(--black);text-align:center}
+  .prod-row.total>div{background:var(--green);font-family:'Spline Sans Mono',monospace;font-weight:700;color:#fff}
+  .prod-row.total .rl{color:#fff}.prod-row.total .rn{color:#fff}
+  @media(max-width:760px){.prod-row{grid-template-columns:1fr 1fr}.prod-row>div:nth-child(1){grid-column:1/-1;background:var(--green-soft)}}
+  .prod-note{margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.5;max-width:80ch;font-style:italic}
+
+  /* MARCO / KPI */
+  .marco-banner{background:var(--green-soft);border:1px solid var(--green-mid);border-radius:16px;padding:22px 28px;margin-top:6px;margin-bottom:30px;display:flex;align-items:center;gap:18px;max-width:82ch}
+  .marco-banner .badge{font-family:'Fraunces',serif;font-weight:600;color:var(--green-deep);font-size:34px;line-height:1;flex-shrink:0}
+  .marco-banner p{font-size:14.5px;color:var(--ink-2);line-height:1.6}
+  .marco-banner p b{color:var(--green-deep);font-weight:700}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  @media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.kpis{grid-template-columns:1fr}}
+  .kpi{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:22px 20px}
+  .kpi .k-ic{color:var(--green-deep);margin-bottom:12px}
+  .kpi h4{font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:var(--black);line-height:1.3}
+  .kpi p{font-size:13px;color:var(--muted);line-height:1.55;margin-top:8px}
+
+  /* CLOSE (dark) */
+  .close{text-align:center;align-items:center}
+  .close h1{font-size:clamp(38px,7vw,86px);max-width:18ch;font-weight:500}
+  .close .lead{margin-left:auto;margin-right:auto;text-align:center;color:var(--muted-soft)}
+  .close .cta{margin-top:40px;display:inline-flex;align-items:center;gap:14px;font-family:'Spline Sans Mono',monospace;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:#fff;background:var(--green);padding:18px 34px;border-radius:999px}
+
+  /* INVESTIMENTO (dark) */
+  .invest-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,90px);align-items:center}
+  @media(max-width:960px){.invest-grid{grid-template-columns:1fr;gap:36px}}
+  .invest-includes{margin-top:30px;display:flex;flex-direction:column;gap:12px}
+  .inc{display:flex;align-items:center;gap:12px;font-size:14.5px;color:var(--muted-soft)}
+  .inc .ico{width:22px;height:22px;border-radius:50%;background:rgba(122,179,86,.15);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+  .price-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:38px 38px 34px;position:relative;overflow:hidden}
+  .price-card::before{content:"";position:absolute;top:-40%;right:-20%;width:60%;height:80%;background:radial-gradient(circle,rgba(122,179,86,.18),transparent 70%);pointer-events:none}
+  .price-label{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--green);margin-bottom:10px}
+  .price-was{font-family:'Spline Sans Mono',monospace;font-size:14px;color:var(--muted-soft);margin-bottom:2px}
+  .price-was s{text-decoration-color:var(--green);text-decoration-thickness:2px}
+  .price-value{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(64px,9vw,104px);line-height:.9;color:#fff;display:flex;align-items:flex-start;gap:6px}
+  .price-value .cur{font-size:.34em;margin-top:.5em;color:var(--green)}
+  .price-value .k{font-size:.34em;align-self:flex-end;margin-bottom:.4em;margin-left:2px;color:var(--muted-soft);font-style:italic}
+  .price-sub{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--muted-soft);margin-top:12px;letter-spacing:.04em}
+  .install-divider{display:flex;align-items:center;gap:14px;margin:28px 0 20px;font-family:'Spline Sans Mono',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-soft)}
+  .install-divider::before,.install-divider::after{content:"";height:1px;background:rgba(255,255,255,.14);flex:1}
+  .install{display:flex;flex-direction:column;gap:14px}
+  .install-row{display:flex;align-items:flex-start;gap:16px}
+  .install-frac{font-family:'Fraunces',serif;font-weight:600;font-size:26px;color:var(--green);min-width:40px;display:flex;align-items:center;justify-content:center;padding-top:2px}
+  .install-info{flex:1}
+  .install-tt{font-size:15px;font-weight:700;color:#fff}
+  .install-ds{font-size:12.5px;color:var(--muted-soft);margin-top:2px}
+  .install-val{font-family:'Spline Sans Mono',monospace;font-weight:600;font-size:17px;color:#fff;white-space:nowrap}
+
+  /* NAV */
+  .nav{position:fixed;bottom:24px;right:clamp(20px,5vw,48px);z-index:150;display:flex;gap:10px}
+  .nav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--white);color:var(--black);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .25s}
+  body.on-dark .nav button{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff}
+  .nav button:hover:not(:disabled){border-color:var(--green);color:var(--green-deep);transform:translateY(-2px)}
+  body.on-dark .nav button:hover:not(:disabled){color:var(--green)}
+  .nav button:disabled{opacity:.3;cursor:default}
+  .hint{position:fixed;bottom:34px;left:clamp(20px,5vw,48px);z-index:150;font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);opacity:.7}
+  body.on-dark .hint{color:var(--muted-soft)}
+
+  @media (prefers-reduced-motion: reduce){.slide,.dim .fill,#progress{transition:none}}
+  .slide::-webkit-scrollbar{width:0}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="topbar">
+  <div class="brandmark"><span class="op">NOGUEIRA</span> E GALHEIRA <span class="x">×</span><span class="mam">MAM</span></div>
+  <div class="counter"><b id="cur">01</b> / <span id="tot">22</span></div>
+</div>
+<div class="deck" id="deck">
+
+  <!-- 01 CAPA (dark) -->
+  <section class="slide dark active cover">
+    <div>
+      <div class="cover-kicker">Planejamento Estratégico de Marca · 2026</div>
+      <h1>Do Platô<br><span class="accent ital">à Tração</span></h1>
+      <p class="sub">Um plano de 90 dias para retirar o Nogueira e Galheira da zona de estagnação e transformar a marca em referência de autoridade jurídica para empresas.</p>
+      <div class="meta">
+        <span>Cliente<b>Nogueira e Galheira</b></span>
+        <span>Estratégia<b>MAM Branding</b></span>
+        <span>Horizonte<b>3 meses</b></span>
+        <span>Base<b>Diagnóstico Ciclo de Marca</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 DIAGNÓSTICO (white) -->
+  <section class="slide">
+    <div class="eyebrow">O ponto de partida</div>
+    <div class="split">
+      <div>
+        <h2>O diagnóstico<br>não mente.</h2>
+        <p class="lead">O Ciclo de Marca avaliou 140 indicadores em 7 dimensões. O resultado posiciona o Nogueira e Galheira em um estágio específico — e ele define todo o trabalho a seguir.</p>
+        <div class="pts"><div><b>463</b>de 700 pontos</div><div><b>140</b>indicadores</div><div><b>7</b>dimensões</div></div>
+      </div>
+      <div>
+        <div class="score-ring">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--green-soft)" stroke-width="9"/>
+            <circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="var(--green)" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+          </svg>
+          <div class="score-center"><div class="num">66<small>%</small></div><div class="lbl">Pontuação</div></div>
+        </div>
+        <div style="text-align:center"><div class="phase-tag">Platô</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 DIMENSÕES (white) -->
+  <section class="slide">
+    <div class="eyebrow">As 7 dimensões</div>
+    <h2>Onde a marca está <span class="accent">forte</span> — e onde <span style="color:var(--vuln)">trava</span>.</h2>
+    <p class="lead">Nenhuma dimensão está em colapso. O problema do Platô é exatamente esse: tudo parece bem. Mas três dimensões puxam a marca para baixo de forma silenciosa.</p>
+    <div class="dim-list" id="dimList"></div>
+  </section>
+
+  <!-- 04 RISCO (dark) -->
+  <section class="slide dark">
+    <div class="eyebrow">O risco silencioso</div>
+    <div class="risk-quote">Estabilidade sem crescimento<span class="accent">é declínio em câmera lenta.</span></div>
+    <div class="risk-note">Diferente do declínio — que é visível e gera urgência — o <b>Platô é traiçoeiro porque parece confortável</b>. A marca sustenta o negócio hoje, mas perde espaço e relevância sem fazer barulho. Em um mercado jurídico cada vez mais concorrido e digital, ficar parado é recuar. <b>Sem intervenção estratégica, o próximo movimento do ciclo é o declínio.</b></div>
+  </section>
+
+  <!-- 05 LEITURA (white) -->
+  <section class="slide">
+    <div class="eyebrow">A leitura estratégica</div>
+    <h2>Autoridade técnica que<br>a marca ainda não comunica.</h2>
+    <div class="two-col">
+      <div class="col-f">
+        <div class="col-head f">↗ Alavancas — o que sustenta</div>
+        <div class="item"><span class="t">Visão e Maturidade Empreendedora</span><span class="n">73%</span></div>
+        <div class="item"><span class="t">Pessoas, Cultura e Clima</span><span class="n">71%</span></div>
+        <div class="item"><span class="t">Percepção e Reputação de Mercado</span><span class="n">67%</span></div>
+      </div>
+      <div class="col-v">
+        <div class="col-head v">↘ Freios — o que trava</div>
+        <div class="item"><span class="t">Inteligência Competitiva</span><span class="n">61%</span></div>
+        <div class="item"><span class="t">Identidade, Branding e Posicionamento</span><span class="n">61%</span></div>
+        <div class="item"><span class="t">Performance Comercial e Financeira</span><span class="n">63%</span></div>
+      </div>
+    </div>
+    <div class="thesis"><b>A tese do plano:</b> o Nogueira e Galheira tem reputação sólida e um time competente — mas a identidade e o posicionamento ainda não traduzem essa autoridade técnica de forma clara para o mercado empresarial. A marca avança no ciclo quando as dimensões fortes são usadas como <b>alavanca</b> para puxar as vulneráveis. É exatamente isso que os próximos 90 dias fazem.</div>
+  </section>
+
+  <!-- 06 OBJETIVO / CICLO (dark) -->
+  <section class="slide dark">
+    <div class="eyebrow">O objetivo</div>
+    <h2 style="text-align:center;margin-bottom:8px">Reabrir o ciclo da marca.</h2>
+    <p class="lead" style="margin:14px auto 0;text-align:center">Sair do Platô e devolver o Nogueira e Galheira à zona de tração — quando a marca volta a conquistar espaço, relevância e novos clientes empresariais.</p>
+    <div class="cycle-wrap"><div class="cycle">
+      <svg viewBox="0 0 600 240">
+        <path d="M30,205 C90,205 110,70 150,62 C220,48 250,120 300,120 C380,120 470,86 575,150" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2.5" stroke-dasharray="5 6"/>
+        <g font-family="Spline Sans Mono" font-size="11" font-weight="500" fill="#9A9A9A">
+          <circle cx="40" cy="195" r="6" fill="#7AB356"/><text x="40" y="220" text-anchor="middle" letter-spacing="1">INTRODUÇÃO</text>
+          <circle cx="150" cy="62" r="6" fill="#7AB356"/><text x="150" y="44" text-anchor="middle" letter-spacing="1">CRESCIMENTO</text>
+          <circle cx="300" cy="120" r="11" fill="#FFFFFF"/><circle cx="300" cy="120" r="20" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".5"/>
+          <text x="300" y="98" text-anchor="middle" fill="#FFFFFF" font-size="13" letter-spacing="1">PLATÔ · HOJE</text>
+          <circle cx="540" cy="138" r="6" fill="#C77B72"/><text x="540" y="160" text-anchor="middle" letter-spacing="1" fill="#C77B72">DECLÍNIO</text>
+        </g>
+        <path d="M288,128 C235,168 175,140 135,82" fill="none" stroke="#7AB356" stroke-width="2.5" marker-end="url(#arr)"/>
+        <defs><marker id="arr" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#7AB356"/></marker></defs>
+      </svg>
+    </div></div>
+    <div class="cycle-legend">
+      <span><i class="dot" style="background:#FFFFFF"></i> Posição atual (Platô)</span>
+      <span><i class="dot" style="background:#7AB356"></i> Movimento desejado (Tração)</span>
+      <span><i class="dot" style="background:#C77B72"></i> Risco se nada mudar</span>
+    </div>
+  </section>
+
+  <!-- 07 3 ATOS (white) -->
+  <section class="slide">
+    <div class="eyebrow">A estratégia em 3 atos</div>
+    <h2>90 dias, três movimentos.</h2>
+    <p class="lead">Cada mês ataca uma camada do Platô usando uma força da marca como alavanca. A ordem importa: percepção primeiro, experiência depois, tração no fim.</p>
+    <div class="acts">
+      <div class="act"><div class="mn">01</div><span class="tag">Mês 1</span><h3>Reposicionar &amp; ser visto</h3><p>Reconstruir a narrativa de autoridade e sair do "genérico". A marca volta ao radar como referência em advocacia empresarial.</p></div>
+      <div class="act"><div class="mn">02</div><span class="tag">Mês 2</span><h3>Provar &amp; diferenciar</h3><p>Transformar o relacionamento bom em experiência memorável e comunicável. Prova, método e gente como diferencial competitivo.</p></div>
+      <div class="act"><div class="mn">03</div><span class="tag">Mês 3</span><h3>Converter &amp; tracionar</h3><p>Virar a autoridade construída em demanda real. Campanha de tráfego, landing pages e oferta para gerar pipeline qualificado.</p></div>
+    </div>
+  </section>
+
+  <!-- 08 FUNIL (white) -->
+  <section class="slide">
+    <div class="eyebrow">O fio condutor</div>
+    <h2>Uma jornada, não três meses soltos.</h2>
+    <p class="lead">Os três meses formam um único funil. Cada mês prepara o público para o seguinte — quem é alcançado no mês 1 é nutrido no mês 2 e convertido no mês 3.</p>
+    <div class="funnel">
+      <div class="fstage"><div class="step">01 · Topo</div><h3>Atrair</h3><div class="mtag">Mês 1 · Awareness</div><p>A marca volta a ser vista. Reconhecimento, autoridade e reposicionamento alcançam donos de empresa e gestores da região.</p><div class="funnel-bar"></div><div class="arrow"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg></div></div>
+      <div class="fstage"><div class="step">02 · Meio</div><h3>Nutrir</h3><div class="mtag">Mês 2 · Consideração</div><p>Quem foi alcançado agora recebe prova: cases, método e experiência. A marca passa de conhecida a confiável.</p><div class="funnel-bar" style="opacity:.7"></div><div class="arrow"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg></div></div>
+      <div class="fstage"><div class="step">03 · Fundo</div><h3>Converter</h3><div class="mtag">Mês 3 · Conversão</div><p>O público aquecido e nutrido recebe a oferta. Landing pages e campanhas de fundo transformam percepção em leads.</p><div class="funnel-bar"></div></div>
+    </div>
+  </section>
+
+  <!-- 10 MÊS 1 ABERTURA (dark) -->
+  <section class="slide dark">
+    <div class="eyebrow">Mês 1 · Percepção</div>
+    <div class="month-head"><div class="month-num">01</div><div><h2>Reposicionar<br>&amp; ser visto.</h2>
+      <div class="attacks"><span class="chip">Ataca: Identidade 61%</span><span class="chip">Ataca: Int. Competitiva 61%</span><span class="chip lever">Alavanca: Percepção 67%</span></div></div></div>
+    <div class="promise"><div class="plabel">A promessa do mês</div><p>Ao fim do mês 1, o Nogueira e Galheira deixa de ser "mais um escritório" e passa a ocupar um território próprio — autoridade em direito trabalhista, cível e empresarial — com presença consistente onde os decisores estão.</p></div>
+    <div class="qty-row">
+      <div class="qty"><div class="qn">8</div><div class="ql">Mídias<br>estáticas</div></div>
+      <div class="qty"><div class="qn">2</div><div class="ql">Carrosséis</div></div>
+      <div class="qty"><div class="qn">4</div><div class="ql">Vídeos</div></div>
+      <div class="qty"><div class="qn">2</div><div class="ql">Campanhas<br>de tráfego</div></div>
+    </div>
+  </section>
+
+  <!-- 10 MÊS 1 ESTÁTICA (white) -->
+  <section class="slide">
+    <div class="detail-head"><span class="mtag">Mês 1</span><div class="eyebrow plain" style="margin:0">Conteúdo de marca · Estática &amp; carrossel</div></div>
+    <h2 style="font-size:clamp(26px,3.6vw,40px)">A narrativa de autoridade.</h2>
+    <div class="content-grid cg-2">
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/></svg></div><div class="ptitle">Mídia estática</div><div class="pcount">8 peças</div></div>
+        <p class="pgoal">Estabelecer o território de marca do escritório e fixar seu posicionamento como autoridade em advocacia empresarial. Cada peça reforça a especialização e afasta a marca da percepção genérica de "mais um escritório".</p>
+      </div>
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M21 7v10"/></svg></div><div class="ptitle">Carrosséis</div><div class="pcount">2 peças</div></div>
+        <p class="pgoal">Gerar autoridade por meio de educação jurídica — traduzir temas complexos de direito trabalhista, cível e empresarial em conteúdo claro que demonstra domínio técnico e gera confiança.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 MÊS 1 VÍDEO/TRÁFEGO (white) -->
+  <section class="slide">
+    <div class="detail-head"><span class="mtag">Mês 1</span><div class="eyebrow plain" style="margin:0">Vídeo &amp; distribuição</div></div>
+    <h2 style="font-size:clamp(26px,3.6vw,40px)">Rosto, voz e alcance.</h2>
+    <div class="content-grid cg-2">
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div><div class="ptitle">Vídeos</div><div class="pcount">4 peças</div></div>
+        <p class="pgoal">Dar rosto e voz aos sócios, transformando o escritório de nome em presença reconhecível. O vídeo humaniza a autoridade técnica e acelera a construção de confiança — essencial na advocacia.</p>
+      </div>
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg></div><div class="ptitle">Tráfego &amp; LP</div><div class="pcount">2 campanhas · 1 LP</div></div>
+        <div class="camp">
+          <div class="campitem"><div class="cname">Campanha de Reconhecimento</div><div class="cobj">Objetivo: Alcance / Awareness</div><div class="cdesc">Leva o posicionamento a donos de empresa e gestores da região.</div></div>
+          <div class="campitem"><div class="cname">Aquecimento de Público</div><div class="cobj">Objetivo: Engajamento</div><div class="cdesc">Constrói a base de remarketing que será nutrida no mês 2.</div></div>
+          <div class="campitem lp"><div class="cname">LP de Reconhecimento de Marca</div><div class="cobj">Objetivo: Fortalecimento de marca</div><div class="cdesc">Página de destino que aprofunda o posicionamento e dá um lar digital para o tráfego. A mesma LP é usada nos meses 1 e 2.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 MÊS 2 ABERTURA (dark) -->
+  <section class="slide dark">
+    <div class="eyebrow">Mês 2 · Experiência</div>
+    <div class="month-head"><div class="month-num">02</div><div><h2>Provar<br>&amp; diferenciar.</h2>
+      <div class="attacks"><span class="chip">Ataca: Int. Competitiva 61%</span><span class="chip lever">Alavanca: Pessoas &amp; Cultura 71%</span></div></div></div>
+    <div class="promise"><div class="plabel">A promessa do mês</div><p>Ao fim do mês 2, a marca deixa de apenas afirmar competência e passa a prová-la — com resultados, método de atendimento e o time. O público alcançado no mês 1 passa a confiar o suficiente para considerar o escritório.</p></div>
+    <div class="qty-row">
+      <div class="qty"><div class="qn">8</div><div class="ql">Mídias<br>estáticas</div></div>
+      <div class="qty"><div class="qn">2</div><div class="ql">Carrosséis</div></div>
+      <div class="qty"><div class="qn">4</div><div class="ql">Vídeos</div></div>
+      <div class="qty"><div class="qn">2</div><div class="ql">Campanhas<br>de tráfego</div></div>
+    </div>
+  </section>
+
+  <!-- 13 MÊS 2 ESTÁTICA (white) -->
+  <section class="slide">
+    <div class="detail-head"><span class="mtag">Mês 2</span><div class="eyebrow plain" style="margin:0">Conteúdo de prova · Estática &amp; carrossel</div></div>
+    <h2 style="font-size:clamp(26px,3.6vw,40px)">A prova que diferencia.</h2>
+    <div class="content-grid cg-2">
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/></svg></div><div class="ptitle">Mídia estática</div><div class="pcount">8 peças</div></div>
+        <p class="pgoal">Sair do "afirmar" para o "provar". Transformar resultados, método e relacionamento em evidência visível — fortalecendo a experiência percebida e fazendo a marca passar de conhecida a confiável.</p>
+      </div>
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M21 7v10"/></svg></div><div class="ptitle">Carrosséis</div><div class="pcount">2 peças</div></div>
+        <p class="pgoal">Aprofundar a prova com narrativas mais densas — mostrar como o escritório conduz um caso empresarial do problema à solução e reunir os diferenciais que sustentam a escolha.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 MÊS 2 VÍDEO/TRÁFEGO (white) -->
+  <section class="slide">
+    <div class="detail-head"><span class="mtag">Mês 2</span><div class="eyebrow plain" style="margin:0">Vídeo &amp; distribuição</div></div>
+    <h2 style="font-size:clamp(26px,3.6vw,40px)">Histórias que comprovam.</h2>
+    <div class="content-grid cg-2">
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div><div class="ptitle">Vídeos</div><div class="pcount">4 peças</div></div>
+        <p class="pgoal">Usar depoimentos de clientes e o fator humano para tornar a experiência do escritório tangível. O vídeo gera identificação e confiança — decisivo num setor sensível como o jurídico.</p>
+      </div>
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg></div><div class="ptitle">Tráfego &amp; LP</div><div class="pcount">2 campanhas · 1 LP</div></div>
+        <div class="camp">
+          <div class="campitem"><div class="cname">Campanha de Consideração</div><div class="cobj">Objetivo: Tráfego / Engajamento</div><div class="cdesc">Distribui as provas para o público amplo, ampliando a confiança.</div></div>
+          <div class="campitem"><div class="cname">Remarketing de Engajados</div><div class="cobj">Objetivo: Nutrição</div><div class="cdesc">Reimpacta quem interagiu no mês 1 com a camada de prova.</div></div>
+          <div class="campitem lp"><div class="cname">LP de Reconhecimento de Marca</div><div class="cobj">Objetivo: Fortalecimento de marca</div><div class="cdesc">A mesma página do mês 1 segue ativa, agora recebendo o tráfego de prova e consideração.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 MÊS 3 ABERTURA (dark) -->
+  <section class="slide dark">
+    <div class="eyebrow">Mês 3 · Tração</div>
+    <div class="month-head"><div class="month-num">03</div><div><h2>Converter<br>&amp; tracionar.</h2>
+      <div class="attacks"><span class="chip">Ataca: Performance 63%</span><span class="chip lever">Alavanca: Visão 73%</span></div></div></div>
+    <div class="promise"><div class="plabel">A promessa do mês</div><p>Ao fim do mês 3, a autoridade e a confiança construídas viram demanda concreta. O público aquecido e nutrido encontra ofertas claras e caminhos diretos para virar cliente.</p></div>
+    <div class="qty-row">
+      <div class="qty"><div class="qn">8</div><div class="ql">Mídias<br>estáticas</div></div>
+      <div class="qty"><div class="qn">2</div><div class="ql">Carrosséis</div></div>
+      <div class="qty"><div class="qn">4</div><div class="ql">Vídeos</div></div>
+      <div class="qty"><div class="qn">2</div><div class="ql">Campanhas<br>de tráfego</div></div>
+    </div>
+  </section>
+
+  <!-- 16 MÊS 3 ESTÁTICA (white) -->
+  <section class="slide">
+    <div class="detail-head"><span class="mtag">Mês 3</span><div class="eyebrow plain" style="margin:0">Conteúdo de conversão · Estática &amp; carrossel</div></div>
+    <h2 style="font-size:clamp(26px,3.6vw,40px)">Da percepção à ação.</h2>
+    <div class="content-grid cg-2">
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/></svg></div><div class="ptitle">Mídia estática</div><div class="pcount">8 peças</div></div>
+        <p class="pgoal">Converter a autoridade construída em contatos qualificados. Apresentar as áreas de atuação de forma clara e criar caminhos diretos para a consulta, ativando o público alcançado e nutrido nos meses anteriores.</p>
+      </div>
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M21 7v10"/></svg></div><div class="ptitle">Carrosséis</div><div class="pcount">2 peças</div></div>
+        <p class="pgoal">Guiar a decisão e quebrar objeções — ajudar a empresa a entender como o escritório pode ajudar e remover as últimas barreiras antes do contato.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 MÊS 3 VÍDEO/TRÁFEGO/LP (white) -->
+  <section class="slide">
+    <div class="detail-head"><span class="mtag">Mês 3</span><div class="eyebrow plain" style="margin:0">Vídeo, tráfego &amp; landing pages</div></div>
+    <h2 style="font-size:clamp(26px,3.6vw,40px)">Fechar a jornada.</h2>
+    <div class="content-grid cg-2">
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div><div class="ptitle">Vídeos</div><div class="pcount">4 peças</div></div>
+        <p class="pgoal">Levar o público à decisão. Apresentar as áreas de atuação, responder objeções e usar a voz dos sócios para converter a confiança acumulada em contato concreto.</p>
+      </div>
+      <div class="panel">
+        <div class="phead"><div class="pic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg></div><div class="ptitle">Tráfego &amp; LP</div><div class="pcount">2 campanhas · 1 LP</div></div>
+        <div class="camp">
+          <div class="campitem"><div class="cname">Campanha de Conversão</div><div class="cobj">Objetivo: Geração de leads</div><div class="cdesc">Direciona o público aquecido para a landing page de conversão.</div></div>
+          <div class="campitem"><div class="cname">Remarketing de Fundo</div><div class="cobj">Objetivo: Conversão</div><div class="cdesc">Fecha quem percorreu toda a jornada dos 3 meses.</div></div>
+          <div class="campitem lp"><div class="cname">LP de Geração de Leads</div><div class="cobj">Objetivo: Conversão</div><div class="cdesc">Segunda landing page, focada em capturar e qualificar oportunidades — o destino final da jornada de 90 dias.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18 PRODUÇÃO (white) -->
+  <section class="slide">
+    <div class="eyebrow">O volume do projeto</div>
+    <h2>O que o escritório recebe em 90 dias.</h2>
+    <p class="lead">Uma máquina de conteúdo consistente, com volume previsível e responsáveis definidos — a consistência que tira a marca do Platô.</p>
+    <div class="prod-table">
+      <div class="prod-row head"><div>Formato</div><div class="rn">Mês 1</div><div class="rn">Mês 2</div><div class="rn">Mês 3</div><div class="rn">Total</div></div>
+      <div class="prod-row"><div class="rl">Mídias estáticas</div><div class="rn">8</div><div class="rn">8</div><div class="rn">8</div><div class="rn">24</div></div>
+      <div class="prod-row"><div class="rl">Carrosséis</div><div class="rn">2</div><div class="rn">2</div><div class="rn">2</div><div class="rn">6</div></div>
+      <div class="prod-row"><div class="rl">Vídeos</div><div class="rn">4</div><div class="rn">4</div><div class="rn">4</div><div class="rn">12</div></div>
+      <div class="prod-row"><div class="rl">Campanhas de tráfego</div><div class="rn">2</div><div class="rn">2</div><div class="rn">2</div><div class="rn">6</div></div>
+      <div class="prod-row"><div class="rl">Landing pages</div><div class="rn">①</div><div class="rn">①</div><div class="rn">1</div><div class="rn">2</div></div>
+      <div class="prod-row total"><div class="rl">Total de entregas</div><div class="rn">15</div><div class="rn">15</div><div class="rn">16</div><div class="rn">50</div></div>
+    </div>
+    <p class="prod-note">① A landing page de reconhecimento de marca é a mesma nos meses 1 e 2. No mês 3 entra uma segunda LP, focada em conversão e geração de leads — totalizando 2 landing pages desenvolvidas.</p>
+  </section>
+
+  <!-- 19 CANAIS (white) -->
+  <section class="slide">
+    <div class="eyebrow">Os canais de distribuição</div>
+    <h2>Três frentes, um sistema.</h2>
+    <p class="lead">Cada canal tem um papel definido na jornada — do reconhecimento à conversão. Eles não competem; se complementam.</p>
+    <div class="channels">
+      <div class="channel"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 10v7M7 7v.01M11 17v-4a2 2 0 014 0v4M11 13v4"/></svg></div><h3>LinkedIn</h3><div class="role">Autoridade &amp; decisores B2B</div><p>Onde os sócios constroem autoridade e a marca fala com donos de empresa e tomadores de decisão. Conteúdo estratégico, jurídico e prova de método.</p></div>
+      <div class="channel"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg></div><h3>Instagram</h3><div class="role">Percepção &amp; relacionamento</div><p>Onde a marca constrói percepção, humaniza a experiência e mantém presença constante. Cases, bastidores e educação de mercado.</p></div>
+      <div class="channel"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg></div><h3>Tráfego &amp; LPs</h3><div class="role">Alcance &amp; conversão</div><p>Onde o conteúdo ganha escala e a jornada se fecha. Campanhas segmentadas e landing pages dedicadas para gerar pipeline.</p></div>
+    </div>
+  </section>
+
+  <!-- CRONOGRAMA (white) — após Canais -->
+  <section class="slide">
+    <div class="eyebrow">O cronograma do projeto</div>
+    <h2>Da produção ao ar, em 3 fases.</h2>
+    <p class="lead">O projeto tem um ritmo claro: primeiro a MAM produz, depois alinhamos e aprovamos com você, e então o conteúdo entra no ar pelos três meses de campanha.</p>
+    <div class="timeline">
+
+      <div class="phase">
+        <div class="phase-ill">
+          <svg viewBox="0 0 120 90" width="100%" height="100%">
+            <rect x="18" y="20" width="50" height="62" rx="5" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2"/>
+            <line x1="27" y1="33" x2="59" y2="33" stroke="var(--green-deep)" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="27" y1="43" x2="59" y2="43" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+            <line x1="27" y1="53" x2="48" y2="53" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+            <circle cx="80" cy="58" r="22" fill="#fff" stroke="var(--green)" stroke-width="2"/>
+            <path d="M72 58l6 6 12-13" fill="none" stroke="var(--green-deep)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="92" cy="26" r="8" fill="var(--green)"/>
+            <path d="M88.5 26l2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="phase-step">Fase 01</div>
+        <div class="phase-date">22 jun — 22 jul</div>
+        <h3>Produção</h3>
+        <p>Apresentação do planejamento e produção de todos os conteúdos visuais (estáticas e carrosséis) e audiovisuais (vídeos). É o mês de mão na massa da MAM.</p>
+        <div class="phase-tagline">30 dias de criação</div>
+        <div class="phase-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg></div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-ill">
+          <svg viewBox="0 0 120 90" width="100%" height="100%">
+            <path d="M40 30 L40 64 L60 50 Z" fill="none" stroke="var(--green-deep)" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="78" cy="32" r="13" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2"/>
+            <path d="M72 32l4 4 8-8" fill="none" stroke="var(--green-deep)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="64" y="54" width="34" height="7" rx="3.5" fill="var(--green)" opacity=".5"/>
+            <rect x="64" y="66" width="24" height="7" rx="3.5" fill="var(--green)" opacity=".3"/>
+            <circle cx="30" cy="20" r="3" fill="var(--green)"/>
+            <circle cx="92" cy="74" r="3" fill="var(--green)"/>
+          </svg>
+        </div>
+        <div class="phase-step">Fase 02</div>
+        <div class="phase-date">22 jul — fim de julho</div>
+        <h3>Aprovação &amp; Programação</h3>
+        <p>Aprovação dos conteúdos com você, organização do calendário editorial e programação de todas as publicações e campanhas para os meses seguintes.</p>
+        <div class="phase-tagline">Alinhamento &amp; agendamento</div>
+        <div class="phase-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg></div>
+      </div>
+
+      <div class="phase highlight">
+        <div class="phase-ill">
+          <svg viewBox="0 0 120 90" width="100%" height="100%">
+            <path d="M35 55 q8 -28 25 -28 q17 0 25 28" fill="none" stroke="var(--green-deep)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M60 27 l0 -10 M60 17 l-6 5 M60 17 l6 5" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="42" cy="62" r="5" fill="var(--green)"/>
+            <circle cx="60" cy="68" r="5" fill="var(--green)"/>
+            <circle cx="78" cy="62" r="5" fill="var(--green)"/>
+            <path d="M30 78 h60" stroke="var(--green)" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+          </svg>
+        </div>
+        <div class="phase-step">Fase 03</div>
+        <div class="phase-date">Ago · Set · Out</div>
+        <h3>Veiculação</h3>
+        <p>O conteúdo no ar pelos três meses de campanha. É aqui que o plano acontece: Mês 1 reposiciona, Mês 2 prova e Mês 3 converte — tirando a marca do Platô.</p>
+        <div class="phase-tagline">3 meses de campanha</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- 20 MARCO (white) -->
+  <section class="slide">
+    <div class="eyebrow">O marco de avaliação</div>
+    <h2>Resultado se mede<br>no fim do ciclo.</h2>
+    <div class="marco-banner"><div class="badge">90</div><p>Tirar uma marca do Platô é movimento de médio prazo. Por isso a leitura de resultado acontece <b>ao final dos 3 meses</b> — quando o conjunto evoluiu o suficiente para mostrar o avanço no ciclo. É lá que olhamos os indicadores.</p></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4-4"/></svg></div><h4>Percepção de marca</h4><p>Crescimento de alcance, seguidores qualificados e menções como referência no setor.</p></div>
+      <div class="kpi"><div class="k-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><h4>Engajamento</h4><p>Interação qualificada com o conteúdo de autoridade no LinkedIn e Instagram.</p></div>
+      <div class="kpi"><div class="k-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 4-6"/></svg></div><h4>Geração de leads</h4><p>Volume e qualidade de oportunidades vindas das campanhas e landing pages.</p></div>
+      <div class="kpi"><div class="k-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><h4>Avanço no ciclo</h4><p>Reaplicação do diagnóstico para comprovar a saída do Platô rumo à tração.</p></div>
+    </div>
+  </section>
+
+  <!-- 21 INVESTIMENTO (dark) -->
+  <section class="slide dark invest">
+    <div class="invest-grid">
+      <div class="invest-left">
+        <div class="eyebrow">O investimento</div>
+        <h2>Um projeto completo<br>de marca em 90 dias.</h2>
+        <p class="lead">Estratégia, produção visual e audiovisual, tráfego e landing pages — tudo o que tira o Nogueira e Galheira do Platô, em um único investimento.</p>
+        <div class="invest-includes">
+          <div class="inc"><span class="ico">✓</span> 24 mídias estáticas + 6 carrosséis</div>
+          <div class="inc"><span class="ico">✓</span> 12 vídeos</div>
+          <div class="inc"><span class="ico">✓</span> 6 campanhas de tráfego</div>
+          <div class="inc"><span class="ico">✓</span> 2 landing pages</div>
+          <div class="inc"><span class="ico">✓</span> Planejamento estratégico + acompanhamento</div>
+        </div>
+      </div>
+
+      <div class="invest-right">
+        <div class="price-card">
+          <div class="price-label">Investimento</div>
+          <div class="price-was">De <s>R$ 15 mil</s></div>
+          <div class="price-value"><span class="cur">R$</span>10<span class="k">mil</span></div>
+          <div class="price-sub">Condição especial · Projeto fechado · 90 dias</div>
+
+          <div class="install-divider"><span>Forma de quitação</span></div>
+
+          <div class="install">
+            <div class="install-row">
+              <div class="install-frac"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 12l4-4M3 12l4 4"/></svg></div>
+              <div class="install-info">
+                <div class="install-tt">Abatimento integral na dívida</div>
+                <div class="install-ds">O valor do projeto quita o débito existente entre as partes — sem desembolso de caixa.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 22 FECHAMENTO (dark) -->
+  <section class="slide dark close">
+    <div class="eyebrow" style="justify-content:center">O próximo passo</div>
+    <h1>O diagnóstico revelou o mapa.<br><span class="accent ital">Agora é hora de executar.</span></h1>
+    <p class="lead">O Nogueira e Galheira tem a competência técnica e a reputação. Os próximos 90 dias constroem a identidade, o posicionamento e a tração que faltam para reabrir o ciclo.</p>
+    <div class="cta">Vamos tirar a marca do Platô →</div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Slide anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <button id="next" aria-label="Próximo slide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg></button>
+</div>
+<div class="hint">← → para navegar</div>
+
+<script>
+  const dims=[
+    {name:"Visão e Maturidade Empreendedora",pct:73,cls:"is-estavel",color:"#9AAE4E"},
+    {name:"Pessoas, Cultura e Clima",pct:71,cls:"is-estavel",color:"#9AAE4E"},
+    {name:"Percepção e Reputação de Mercado",pct:67,cls:"is-estavel",color:"#9AAE4E"},
+    {name:"Experiência e Relacionamento com o Cliente",pct:64,cls:"is-estavel",color:"#9AAE4E"},
+    {name:"Performance Comercial e Financeira",pct:63,cls:"is-vuln",color:"#D08A2E"},
+    {name:"Identidade, Branding e Posicionamento",pct:61,cls:"is-vuln",color:"#D08A2E"},
+    {name:"Inteligência Competitiva",pct:61,cls:"is-vuln",color:"#D08A2E"},
+  ];
+  const dl=document.getElementById('dimList');
+  dims.forEach(d=>{const row=document.createElement('div');row.className='dim '+d.cls;
+    row.innerHTML=`<span class="name">${d.name}</span><span class="pct">${d.pct}%</span><div class="track"><div class="fill" data-w="${d.pct}" style="background:${d.color}"></div></div>`;dl.appendChild(row);});
+  const slides=[...document.querySelectorAll('.slide')];const total=slides.length;let i=0;
+  document.getElementById('tot').textContent=String(total).padStart(2,'0');
+  const prevBtn=document.getElementById('prev'),nextBtn=document.getElementById('next'),ring=document.getElementById('ring');
+  function animateDims(){document.querySelectorAll('#dimList .fill').forEach(f=>{requestAnimationFrame(()=>{f.style.width=f.dataset.w+'%';});});}
+  function resetDims(){document.querySelectorAll('#dimList .fill').forEach(f=>f.style.width='0%');}
+  function animateRing(){const t=326.7;requestAnimationFrame(()=>{ring.style.transition='stroke-dashoffset 1.3s cubic-bezier(.2,.7,.2,1)';ring.style.strokeDashoffset=(t*(1-0.66)).toFixed(1);});}
+  function resetRing(){ring.style.transition='none';ring.style.strokeDashoffset=326.7;}
+  function show(n){i=Math.max(0,Math.min(total-1,n));slides.forEach((s,idx)=>s.classList.toggle('active',idx===i));
+    document.body.classList.toggle('on-dark',slides[i].classList.contains('dark'));
+    document.getElementById('cur').textContent=String(i+1).padStart(2,'0');
+    document.getElementById('progress').style.width=((i+1)/total*100)+'%';
+    prevBtn.disabled=i===0;nextBtn.disabled=i===total-1;
+    if(i===1){resetRing();setTimeout(animateRing,120);}
+    if(i===2){resetDims();setTimeout(animateDims,150);}
+    slides[i].scrollTop=0;}
+  nextBtn.onclick=()=>show(i+1);prevBtn.onclick=()=>show(i-1);
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();show(i+1);}if(e.key==='ArrowLeft'){e.preventDefault();show(i-1);}if(e.key==='Home')show(0);if(e.key==='End')show(total-1);});
+  let tx=0;document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+  document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){dx<0?show(i+1):show(i-1);}},{passive:true});
+  show(0);
+</script>
+</body>
+</html>
